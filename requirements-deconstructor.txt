@@ -1,0 +1,8 @@
+torch
+torchaudio
+demucs
+faster-whisper
+numpy
+scipy
+librosa
+soundfile

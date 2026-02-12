@@ -1,0 +1,15 @@
+[Unit]
+Description=Hipnosis Reality Engine Service
+After=network.target sound.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/leoslo/Hipnosis
+ExecStart=/home/leoslo/Hipnosis/run_web.sh
+Restart=on-failure
+RestartSec=5
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/leoslo/.Xauthority
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Deconstructor — Gold Architecture</title>
+    <meta name="description"
+        content="Deep audio analysis, stem separation, and frequency visualization for hypnosis sessions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div>
+            <h1>🔬 DECONSTRUCTOR</h1>
+            <div class="subtitle">Gold Architecture — Deep Audio Analysis</div>
+        </div>
+        <div id="jobIdLabel" style="font-size:0.75rem;color:var(--text-secondary);"></div>
+    </header>
+
+    <main class="main">
+
+        <!-- UPLOAD ZONE -->
+        <div class="upload-zone" id="dropZone">
+            <div class="icon">🎵</div>
+            <h2>Arrastra tu audio aquí</h2>
+            <p>o haz click para seleccionar — WAV, MP3, FLAC</p>
+            <p id="uploadFileName" style="color:var(--accent);margin-top:8px;font-weight:600;"></p>
+            <input type="file" id="fileInput" accept="audio/*">
+        </div>
+
+        <!-- MODE SELECTOR -->
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="quick">⚡ Quick <span
+                    style="font-size:0.7rem;color:var(--text-secondary);">(2 stems)</span></button>
+            <button class="mode-btn" data-mode="quality">💎 Quality <span
+                    style="font-size:0.7rem;color:var(--text-secondary);">(4 stems)</span></button>
+        </div>
+
+        <!-- PROGRESS -->
+        <section class="progress-section" id="progressSection">
+            <div class="progress-label">
+                <span id="progressStep" class="pulsing">Waiting...</span>
+                <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+        </section>
+
+        <!-- RESULTS -->
+        <section class="results-section" id="resultsSection">
+
+            <!-- STEMS MIXER -->
+            <div class="section-title">
+                <div class="dot"></div> Stems — Mixer
+            </div>
+            <div class="stems-grid" id="stemsGrid"></div>
+
+            <!-- VISUALIZATION (Stems) -->
+            <div class="section-title">
+                <div class="dot" style="background:var(--purple);box-shadow:0 0 8px var(--purple);"></div> Visualización
+                — Stems
+            </div>
+            <div class="viz-container">
+                <div class="viz-tabs">
+                    <button class="viz-tab active" data-viz="spectrogram">Espectrograma</button>
+                    <button class="viz-tab" data-viz="waveform">Forma de Onda</button>
+                </div>
+                <img id="spectrogramImg" src="" alt="Spectrogram" style="display:block;">
+                <img id="waveformImg" src="" alt="Waveform" style="display:none;">
+            </div>
+
+            <!-- ═════════════════════════════════════════════ -->
+            <!--        ORIGINAL AUDIO ANALYSIS               -->
+            <!-- ═════════════════════════════════════════════ -->
+            <div class="section-title" style="margin-top:2rem;">
+                <div class="dot" style="background:#ff4444;box-shadow:0 0 12px #ff4444;"></div>
+                🔴 Análisis — Audio ORIGINAL (pre-separación)
+            </div>
+
+            <!-- Original Metrics -->
+            <div class="analysis-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Sibilancia</div>
+                    <div class="metric-value warn" id="origSibilance">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Rango Dinámico</div>
+                    <div class="metric-value green" id="origDynRange">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Bass Energy</div>
+                    <div class="metric-value blue" id="origBassEnergy">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Estado Cerebral</div>
+                    <div class="metric-value purple" id="origBrainwave">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Beat Binaural</div>
+                    <div class="metric-value green" id="origBeatHz">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Coherencia Fase</div>
+                    <div class="metric-value blue" id="origCoherence">—</div>
+                </div>
+            </div>
+
+            <!-- Original Spectrogram/Waveform -->
+            <div class="viz-container" style="margin-top:1rem;">
+                <div class="viz-tabs">
+                    <button class="viz-tab active"
+                        onclick="document.getElementById('origSpectrogramImg').style.display='block';document.getElementById('origWaveformImg').style.display='none';">Espectrograma</button>
+                    <button class="viz-tab"
+                        onclick="document.getElementById('origSpectrogramImg').style.display='none';document.getElementById('origWaveformImg').style.display='block';">Forma
+                        de Onda</button>
+                </div>
+                <img id="origSpectrogramImg" src="" alt="Original Spectrogram" style="display:block;">
+                <img id="origWaveformImg" src="" alt="Original Waveform" style="display:none;">
+            </div>
+
+            <!-- Original Band EQ -->
+            <div class="section-title">
+                <div class="dot" style="background:#ff4444;"></div> Bandas — Original
+            </div>
+            <div class="viz-container">
+                <div class="band-bars" id="origBandBars"></div>
+            </div>
+
+            <!-- Original Solfeggio -->
+            <div class="section-title">
+                <div class="dot" style="background:#ff4444;"></div> Solfeggio — Original
+            </div>
+            <div class="solfeggio-grid" id="origSolfeggioGrid"></div>
+
+            <!-- ═════════════════════════════════════════════ -->
+            <!--        STEMS ANALYSIS (post-separation)      -->
+            <!-- ═════════════════════════════════════════════ -->
+            <div class="section-title" style="margin-top:2rem;">
+                <div class="dot" style="background:var(--blue);box-shadow:0 0 12px var(--blue);"></div>
+                🔵 Análisis — STEMS (post-separación)
+            </div>
+
+            <!-- Stems Metrics -->
+            <div class="analysis-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Sibilancia</div>
+                    <div class="metric-value warn" id="metricSibilance">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Rango Dinámico</div>
+                    <div class="metric-value green" id="metricDynRange">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Bass Energy</div>
+                    <div class="metric-value blue" id="metricBassEnergy">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Estado Cerebral</div>
+                    <div class="metric-value purple" id="metricBrainwave">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Beat Binaural</div>
+                    <div class="metric-value green" id="metricBeatHz">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Coherencia Fase</div>
+                    <div class="metric-value blue" id="metricCoherence">—</div>
+                </div>
+            </div>
+
+            <!-- BAND EQ (Stems) -->
+            <div class="section-title">
+                <div class="dot" style="background:var(--warning);box-shadow:0 0 8px var(--warning);"></div> Bandas —
+                Stems
+            </div>
+            <div class="viz-container">
+                <div class="band-bars" id="bandBars"></div>
+            </div>
+
+            <!-- SOLFEGGIO (Stems) -->
+            <div class="section-title">
+                <div class="dot" style="background:var(--accent);"></div> Solfeggio — Stems
+            </div>
+            <div class="solfeggio-grid" id="solfeggioGrid"></div>
+
+            <!-- VOICE SUGGESTIONS -->
+            <div class="section-title">
+                <div class="dot" style="background:var(--danger);box-shadow:0 0 8px var(--danger);"></div> Sugerencias
+                Voice Engine
+            </div>
+            <div class="analysis-grid">
+                <div class="metric-card">
+                    <div class="metric-label">De-Esser</div>
+                    <div class="metric-value" id="sugDeEsser" style="font-size:1.1rem;">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">EQ Low Cut</div>
+                    <div class="metric-value" id="sugEQ" style="font-size:1.1rem;">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Compresor</div>
+                    <div class="metric-value" id="sugComp" style="font-size:1.1rem;">—</div>
+                </div>
+            </div>
+
+            <!-- TRANSCRIPTION -->
+            <div class="section-title">
+                <div class="dot" style="background:var(--accent);"></div> Transcripción
+            </div>
+            <div class="transcription-box" id="transcriptionBox">
+                <em style="color:var(--text-secondary);">Processing...</em>
+            </div>
+
+
+            <!-- ═════════════════════════════════════════════ -->
+            <!--        AI FREQUENCY ADVISOR                  -->
+            <!-- ═════════════════════════════════════════════ -->
+            <div class="section-title advisor-title">
+                <div class="dot advisor-dot"></div>
+                🧬 Asesor de Frecuencias — IA
+            </div>
+
+            <div class="advisor-panel">
+                <p class="advisor-desc">Describe tu sesión hipnótica y recibirás la combinación óptima de frecuencias
+                    binaurales y solfeggio.</p>
+                <div class="advisor-input-row">
+                    <textarea id="sessionDescription" class="advisor-textarea"
+                        placeholder="Ej: Sesión para superar trauma de infancia, liberar miedo y recuperar la confianza en uno mismo..."
+                        rows="3"></textarea>
+                    <button class="advisor-btn" id="advisorBtn" onclick="getRecommendation()">
+                        🔮 Analizar
+                    </button>
+                </div>
+                <div id="advisorResult" class="advisor-result"></div>
+            </div>
+
+            <!-- ═════════════════════════════════════════════ -->
+            <!--        OPTIMIZATION PANEL                    -->
+            <!-- ═════════════════════════════════════════════ -->
+            <div class="section-title opt-title">
+                <div class="dot opt-dot"></div>
+                🎛️ Optimización — Binaural Precision Injector
+            </div>
+
+            <div class="optimization-panel">
+                <!-- Brainwave Preset -->
+                <div class="opt-row">
+                    <label class="opt-label">🧠 Estado Cerebral</label>
+                    <select id="binauralPreset" class="opt-select">
+                        <option value="deep_sleep">🌙 Delta — Deep Sleep (2 Hz)</option>
+                        <option value="healing">💚 Delta — Healing (3.5 Hz)</option>
+                        <option value="hypnosis" selected>🔮 Theta — Hipnosis (5 Hz)</option>
+                        <option value="meditation">🧘 Theta — Meditación (6 Hz)</option>
+                        <option value="creativity">🎨 Theta — Creatividad (7.5 Hz)</option>
+                        <option value="relaxation">☀️ Alpha — Relajación (10 Hz)</option>
+                        <option value="calm_focus">🎯 Alpha — Foco Calmo (12 Hz)</option>
+                        <option value="focus">⚡ Beta — Concentración (18 Hz)</option>
+                        <option value="alertness">🔥 Beta — Alerta (25 Hz)</option>
+                        <option value="super_learning">🚀 Gamma — Super Learning (40 Hz)</option>
+                        <option value="peak_awareness">👁️ Gamma — Peak Awareness (50 Hz)</option>
+                    </select>
+                </div>
+
+                <!-- Binaural Volume -->
+                <div class="opt-row">
+                    <label class="opt-label">🔊 Volumen Binaural</label>
+                    <input type="range" id="binauralVol" min="-40" max="0" value="-18" class="opt-slider">
+                    <span id="binauralVolLabel" class="opt-val">-18 dB</span>
+                </div>
+
+                <!-- Solfeggio Frequencies -->
+                <div class="opt-row">
+                    <label class="opt-label">🎵 Solfeggio</label>
+                    <div class="solf-checkboxes" id="solfCheckboxes">
+                        <label class="solf-check"><input type="checkbox" value="174"> 174 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="285"> 285 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="396"> 396 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="417"> 417 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="528" checked> 528 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="639"> 639 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="741"> 741 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="852"> 852 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="888"> 888 Hz</label>
+                        <label class="solf-check"><input type="checkbox" value="963"> 963 Hz</label>
+                    </div>
+                </div>
+
+                <!-- Solfeggio Volume -->
+                <div class="opt-row">
+                    <label class="opt-label">🔉 Vol. Solfeggio</label>
+                    <input type="range" id="solfVol" min="-40" max="0" value="-24" class="opt-slider">
+                    <span id="solfVolLabel" class="opt-val">-24 dB</span>
+                </div>
+
+                <!-- Center Voice Toggle -->
+                <div class="opt-row">
+                    <label class="opt-label">🎙️ Centrar Voz (Mid/Side)</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="centerVoice" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="opt-actions">
+                    <button class="opt-btn optimize-btn" id="optimizeBtn" onclick="runOptimization()">
+                        ⚡ Optimizar Audio
+                    </button>
+                    <button class="opt-btn download-btn" id="downloadBtn" onclick="downloadOptimized()" disabled>
+                        📥 Descargar Optimizado
+                    </button>
+                </div>
+                <div id="optStatus" class="opt-status"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- PLAYER BAR -->
+    <div class="player-bar">
+        <button class="play-btn" id="playBtn" onclick="playAll()">▶</button>
+        <span style="font-size:0.85rem;">Multi-Stem Player</span>
+        <input type="range" min="0" max="100" value="80" style="flex:1;"
+            oninput="masterGain&&(masterGain.gain.value=this.value/100)">
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

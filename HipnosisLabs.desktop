@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Hipnosis Labs
+Comment=Run Reality Engine Labs
+Exec=/home/leoslo/Hipnosis/run_labs.sh
+Icon=utilities-terminal
+Path=/home/leoslo/Hipnosis
+Terminal=true
+Categories=AudioVideo;Science;
+StartupNotify=true

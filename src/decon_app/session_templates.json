@@ -1,0 +1,95 @@
+{
+    "induction": {
+        "name": "Inducción Estándar",
+        "steps": [
+            {
+                "time": 0,
+                "action": "start_bed",
+                "params": {
+                    "type": "music",
+                    "volume": 0.8
+                }
+            },
+            {
+                "time": 0,
+                "action": "start_voice",
+                "params": {
+                    "script": "Cierra los ojos... [p=3] Respira profundamente..."
+                }
+            },
+            {
+                "time": 300,
+                "action": "fade_voice",
+                "params": {
+                    "target_volume": 1.0
+                }
+            }
+        ]
+    },
+    "sessions": [
+        {
+            "id": "deep_healing",
+            "name": "Sanación Profunda (Theta)",
+            "description": "Sesión estándar de 30 min para restauración física y emocional.",
+            "layers": [
+                {
+                    "role": "Cama Base",
+                    "volume": 0.7,
+                    "fade_in": 5
+                },
+                {
+                    "role": "Modulador Theta",
+                    "params": {
+                        "beat": 6,
+                        "carrier": 200
+                    },
+                    "volume": 0.3,
+                    "start_at": 300
+                },
+                {
+                    "role": "Núcleo de Voz",
+                    "volume": 1.0,
+                    "start_at": 60
+                }
+            ],
+            "structure": {
+                "induction": 300,
+                "deepening": 600,
+                "work": 900,
+                "integration": 300
+            }
+        },
+        {
+            "id": "habit_breaking",
+            "name": "Romper Hábitos (Alpha/Theta)",
+            "description": "Sesión orientada al enfoque para reestructurar patrones subconscientes.",
+            "layers": [
+                {
+                    "role": "Cama Base",
+                    "volume": 0.6,
+                    "fade_in": 3
+                },
+                {
+                    "role": "Modulador Theta",
+                    "params": {
+                        "beat": 8,
+                        "carrier": 150
+                    },
+                    "volume": 0.4,
+                    "start_at": 120
+                },
+                {
+                    "role": "Capa Subliminal",
+                    "volume": 0.1,
+                    "start_at": 0
+                }
+            ],
+            "structure": {
+                "induction": 180,
+                "deepening": 420,
+                "work": 1200,
+                "integration": 240
+            }
+        }
+    ]
+}
